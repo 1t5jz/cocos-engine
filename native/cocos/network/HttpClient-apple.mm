@@ -126,7 +126,8 @@ void HttpClient::networkThreadAlone(HttpRequest *request, HttpResponse *response
 //Process Request
 static int processTask(HttpClient *client, HttpRequest *request, NSString *requestType, void *stream, long *responseCode, void *headerStream, char *errorBuffer) {
     if (nullptr == client) {
-        strcpy(errorBuffer, "client object is invalid");
+        strncpy(errorBuffer, "client object is invalid", RESPONSE_BUFFER_SIZE - 1);
+        errorBuffer[RESPONSE_BUFFER_SIZE - 1] = '\0';
         return 0;
     }
 
@@ -217,14 +218,16 @@ static int processTask(HttpClient *client, HttpRequest *request, NSString *reque
     //if http connection return error
     if (httpAsynConn.connError != nil) {
         NSString *errorString = [httpAsynConn.connError localizedDescription];
-        strcpy(errorBuffer, [errorString UTF8String]);
+        strncpy(errorBuffer, [errorString UTF8String], RESPONSE_BUFFER_SIZE - 1);
+        errorBuffer[RESPONSE_BUFFER_SIZE - 1] = '\0';
         return 0;
     }
 
     //if http response got error, just log the error
     if (httpAsynConn.responseError != nil) {
         NSString *errorString = [httpAsynConn.responseError localizedDescription];
-        strcpy(errorBuffer, [errorString UTF8String]);
+        strncpy(errorBuffer, [errorString UTF8String], RESPONSE_BUFFER_SIZE - 1);
+        errorBuffer[RESPONSE_BUFFER_SIZE - 1] = '\0';
     }
 
     *responseCode = httpAsynConn.responseCode;

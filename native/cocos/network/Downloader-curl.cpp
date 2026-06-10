@@ -371,9 +371,8 @@ private:
                 break;
             }
             if (200 != httpResponseCode) {
-                char buf[256] = {0};
-                sprintf(buf, "When request url(%s) header info, return unexcept http response code(%ld)", wrapper.first->requestURL.c_str(), httpResponseCode);
-                coTask.setErrorProc(DownloadTask::ERROR_IMPL_INTERNAL, CURLE_OK, buf);
+                ccstd::string errMsg = "When request url(" + wrapper.first->requestURL + ") header info, return unexcept http response code(" + std::to_string(httpResponseCode) + ")";
+                coTask.setErrorProc(DownloadTask::ERROR_IMPL_INTERNAL, CURLE_OK, errMsg.c_str());
             }
 
             //                curl_easy_getinfo(handle, CURLINFO_EFFECTIVE_URL, &effectiveUrl);
