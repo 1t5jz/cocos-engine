@@ -23,7 +23,7 @@
 */
 
 import { AudioPlayer, OneShotAudio } from 'pal/audio';
-import { js } from '../core';
+import { js, warn } from '../core';
 
 type ManagedAudio = AudioPlayer | OneShotAudio;
 
@@ -115,14 +115,14 @@ export class AudioManager {
             info.audio.stop();
         });
         this._audioPlayerInfoList.forEach((info): void => {
-            info.audio.pause().catch((e): void => {});
+            info.audio.pause().catch((e): void => { warn('AudioManager: failed to pause audio', e); });
         });
     }
 
     public resume (): void {
         // onShotAudio can not be resumed
         this._audioPlayerInfoList.forEach((info): void => {
-            info.audio.play().catch((e): void => {});
+            info.audio.play().catch((e): void => { warn('AudioManager: failed to resume audio', e); });
         });
     }
 }

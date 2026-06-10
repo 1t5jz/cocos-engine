@@ -79,6 +79,7 @@ export class VideoPlayerImplWeb extends VideoPlayerImpl {
                 promise.catch((error) => {
                     // Auto-play was prevented
                     // Show a UI element to let the user manually start playback
+                    warn('VideoPlayer: auto-play was prevented by browser policy', error);
                 }).then(() => {
                     // calibration time
                     this.syncCurrentTime();

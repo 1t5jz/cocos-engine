@@ -25,7 +25,7 @@
 import { ccclass, serializable, override } from 'cc.decorator';
 import { AudioPlayer } from 'pal/audio';
 import { Asset } from '../asset/assets/asset';
-import { cclegacy } from '../core';
+import { cclegacy, warn } from '../core';
 import { AudioState, AudioType } from '../../pal/audio/type';
 
 export interface AudioMeta {
@@ -159,7 +159,7 @@ export class AudioClip extends Asset {
      * @deprecated since v3.1.0, please use AudioSource.prototype.setCurrentTime() instead.
      */
     public setCurrentTime (time: number): void {
-        this._player?.seek(time).catch((e) => {});
+        this._player?.seek(time).catch((e) => { warn('AudioClip: failed to seek', e); });
     }
 
     /**
@@ -184,21 +184,21 @@ export class AudioClip extends Asset {
      * @deprecated since v3.1.0, please use AudioSource.prototype.play() instead.
      */
     public play (): void {
-        this._player?.play().catch((e) => {});
+        this._player?.play().catch((e) => { warn('AudioClip: failed to play', e); });
     }
 
     /**
      * @deprecated since v3.1.0, please use AudioSource.prototype.pause() instead.
      */
     public pause (): void {
-        this._player?.pause().catch((e) => {});
+        this._player?.pause().catch((e) => { warn('AudioClip: failed to pause', e); });
     }
 
     /**
      * @deprecated since v3.1.0, please use AudioSource.prototype.stop() instead.
      */
     public stop (): void {
-        this._player?.stop().catch((e) => {});
+        this._player?.stop().catch((e) => { warn('AudioClip: failed to stop', e); });
     }
 
     /**
@@ -208,7 +208,7 @@ export class AudioClip extends Asset {
         if (this._nativeAsset) {
             AudioPlayer.loadOneShotAudio(this._nativeAsset.url, volume).then((oneShotAudio) => {
                 oneShotAudio.play();
-            }).catch((e) => {});
+            }).catch((e) => { warn('AudioClip: failed to play one shot audio', e); });
         }
     }
     // #endregion deprecated method
