@@ -69,10 +69,12 @@ void XRRemotePreviewManager::onClientConnected(const std::shared_ptr<WebSocketSe
     int len = lman + lmod;
     char *pname = nullptr;
     if (len > 0) {
-        pname = static_cast<char *>(malloc(len + 2));
-        memset(pname, 0, sizeof(char) * 32);
-        snprintf(pname, len + 2, "%s %s", lman > 0 ? man : "", lmod > 0 ? mod : "");
-        memcpy(deviceInfo.deviceName, pname, sizeof(char) * 32);
+        int allocSize = len + 2;
+        pname = static_cast<char *>(malloc(allocSize));
+        memset(pname, 0, allocSize);
+        snprintf(pname, allocSize, "%s %s", lman > 0 ? man : "", lmod > 0 ? mod : "");
+        memset(deviceInfo.deviceName, 0, sizeof(deviceInfo.deviceName));
+        strncpy(deviceInfo.deviceName, pname, sizeof(deviceInfo.deviceName) - 1);
     }
     if (pname) free(pname);
         #endif
