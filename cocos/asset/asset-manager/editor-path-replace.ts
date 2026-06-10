@@ -58,7 +58,7 @@ if ((EDITOR || PREVIEW) && !TEST) {
         xhr.open('GET', url, true);
         xhr.onload = (): void => {
             if (xhr.status !== 200) {
-                reject();
+                reject(new Error(`Failed to fetch ${url}, status: ${xhr.status}`));
                 return;
             }
             resolve(xhr.response);

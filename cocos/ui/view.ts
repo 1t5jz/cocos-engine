@@ -30,7 +30,7 @@ import { MINIGAME, JSB, RUNTIME_BASED, EDITOR } from 'internal:constants';
 import { screenAdapter } from 'pal/screen-adapter';
 import { Eventify } from '../core/event';
 import { rect, Rect, size, Size, Vec2 } from '../core/math';
-import { visibleRect, cclegacy, errorID, screen, macro, System, assert } from '../core';
+import { visibleRect, cclegacy, errorID, warn, screen, macro, System, assert } from '../core';
 import { Orientation } from '../../pal/screen-adapter/enum-type';
 import { director } from '../game/director';
 import { settings, SettingsCategory } from '../core/settings';
@@ -247,7 +247,7 @@ export class View extends Eventify(System) {
         this._autoFullScreen = enabled;
         if (enabled) {
             screen.requestFullScreen().catch((e) => {
-                // do nothing
+                warn('View: failed to request full screen', e);
             });
         }
     }

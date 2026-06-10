@@ -155,8 +155,7 @@ export class AudioSource extends Component {
             this._player = player;
             this._syncStates();
             this.node?.emit(_LOADED_EVENT);
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        }).catch((e) => {});
+        }).catch((e) => { warn('AudioSource: failed to load clip', e); });
     }
 
     private _registerListener (): void {
@@ -372,14 +371,14 @@ export class AudioSource extends Component {
         audioManager.discardOnePlayingIfNeeded();
         // Replay if the audio is playing
         if (this.state === AudioState.PLAYING) {
-            // eslint-disable-next-line @typescript-eslint/no-empty-function
-            this._player?.stop().catch((e) => {});
+            this._player?.stop().catch((e) => { warn('AudioSource: failed to stop before replay', e); });
         }
         const player = this._player;
         if (player) {
             player.play().then(() => {
                 this.node?.emit(AudioSourceEventType.STARTED, this);
             }).catch((e) => {
+                warn('AudioSource: failed to play', e);
                 audioManager.removePlaying(player);
             });
             audioManager.addPlaying(player);
@@ -397,8 +396,7 @@ export class AudioSource extends Component {
             this._operationsBeforeLoading.push({ op: AudioOperationType.PAUSE, params: null });
             return;
         }
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        this._player?.pause().catch((e) => {});
+        this._player?.pause().catch((e) => { warn('AudioSource: failed to pause', e); });
     }
 
     /**
@@ -413,8 +411,7 @@ export class AudioSource extends Component {
             return;
         }
         if (this._player) {
-            // eslint-disable-next-line @typescript-eslint/no-empty-function
-            this._player.stop().catch((e) => {});
+            this._player.stop().catch((e) => { warn('AudioSource: failed to stop', e); });
             audioManager.removePlaying(this._player);
         }
     }
@@ -445,6 +442,7 @@ export class AudioSource extends Component {
             oneShotAudio.play();
             audioManager.addPlaying(oneShotAudio);
         }).catch((e): void => {
+            warn('AudioSource: failed to play one shot audio', e);
             if (player) {
                 audioManager.removePlaying(player);
             }
@@ -459,8 +457,7 @@ export class AudioSource extends Component {
                 if (opInfo.op === AudioOperationType.SEEK) {
                     this._cachedCurrentTime = (opInfo.params && opInfo.params[0]) as number;
                     if (this._player) {
-                        // eslint-disable-next-line @typescript-eslint/no-empty-function
-                        this._player.seek(this._cachedCurrentTime).catch((e): void => {});
+                        this._player.seek(this._cachedCurrentTime).catch((e): void => { warn('AudioSource: failed to seek', e); });
                     }
                 } else {
                     this[opInfo.op]?.();
@@ -485,8 +482,7 @@ export class AudioSource extends Component {
             return;
         }
         this._cachedCurrentTime = num;
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        this._player?.seek(this._cachedCurrentTime).catch((e): void => {});
+        this._player?.seek(this._cachedCurrentTime).catch((e): void => { warn('AudioSource: failed to seek', e); });
     }
 
     /**
