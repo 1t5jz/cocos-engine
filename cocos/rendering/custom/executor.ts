@@ -501,6 +501,16 @@ class BlitDesc {
     }
 }
 
+function resolveLayoutData (value: number): { renderPhase: RenderPhaseData | null; descSetData: DescriptorSetData | null } {
+    const layoutGraph = context.layoutGraph;
+    const renderPhase = layoutGraph.h(LayoutGraphDataValue.RenderPhase, value)
+        ? layoutGraph.j<RenderPhaseData>(value)
+        : null;
+    const layout = layoutGraph.getLayout(value);
+    const descSetData = layout.getSet(UpdateFrequency.PER_PHASE)!;
+    return { renderPhase, descSetData };
+}
+
 class DeviceComputeQueue implements RecordingInterface {
     preRecord (): void {
         // nothing to do
@@ -528,12 +538,9 @@ class DeviceComputeQueue implements RecordingInterface {
     get phaseID (): number { return this._phaseID; }
     set layoutID (value: number) {
         this._layoutID = value;
-        const layoutGraph = context.layoutGraph;
-        this._renderPhase = layoutGraph.h(LayoutGraphDataValue.RenderPhase, value)
-            ? layoutGraph.j<RenderPhaseData>(value)
-            : null;
-        const layout = layoutGraph.getLayout(value);
-        this._descSetData = layout.getSet(UpdateFrequency.PER_PHASE)!;
+        const resolved = resolveLayoutData(value);
+        this._renderPhase = resolved.renderPhase;
+        this._descSetData = resolved.descSetData;
     }
     get layoutID (): number { return this._layoutID; }
     get descSetData (): DescriptorSetData | null { return this._descSetData; }
@@ -581,12 +588,9 @@ class DeviceRenderQueue implements RecordingInterface {
     get phaseID (): number { return this._phaseID; }
     set layoutID (value: number) {
         this._layoutID = value;
-        const layoutGraph = context.layoutGraph;
-        this._renderPhase = layoutGraph.h(LayoutGraphDataValue.RenderPhase, value)
-            ? layoutGraph.j<RenderPhaseData>(value)
-            : null;
-        const layout = layoutGraph.getLayout(value);
-        this._descSetData = layout.getSet(UpdateFrequency.PER_PHASE)!;
+        const resolved = resolveLayoutData(value);
+        this._renderPhase = resolved.renderPhase;
+        this._descSetData = resolved.descSetData;
     }
     get layoutID (): number { return this._layoutID; }
     get descSetData (): DescriptorSetData | null { return this._descSetData; }

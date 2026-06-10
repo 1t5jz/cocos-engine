@@ -114,22 +114,12 @@ export function scale (geometry: IGeometry, value: { x?: number; y?: number; z?:
 
 /**
  * @en
- * Converts geometry to wireframe mode. Only geometry with triangle topology is supported.
+ * Converts triangle list indices to wireframe line list indices.
+ * Shared core algorithm used by both `wireframed` and the deprecated `wireframe`.
  * @zh
- * 将几何体转换为线框模式，仅支持三角形拓扑的几何体。
- * @param geometry @zh 几何体信息。@en The geometry to be converted to wireframe
+ * 将三角形列表索引转换为线框的线段列表索引。
  */
-export function wireframed (geometry: IGeometry): IGeometry {
-    const { indices } = geometry;
-    if (!indices) {
-        return geometry;
-    }
-
-    // We only support triangles' wireframe.
-    if (geometry.primitiveMode && geometry.primitiveMode !== PrimitiveMode.TRIANGLE_LIST) {
-        return geometry;
-    }
-
+export function triangleIndicesToWireframeLines (indices: ArrayLike<number>): number[] {
     const offsets = [[0, 1], [1, 2], [2, 0]];
     const lines: number[] = [];
     const lineIDs = {};
@@ -148,7 +138,28 @@ export function wireframed (geometry: IGeometry): IGeometry {
         }
     }
 
-    geometry.indices = lines;
+    return lines;
+}
+
+/**
+ * @en
+ * Converts geometry to wireframe mode. Only geometry with triangle topology is supported.
+ * @zh
+ * 将几何体转换为线框模式，仅支持三角形拓扑的几何体。
+ * @param geometry @zh 几何体信息。@en The geometry to be converted to wireframe
+ */
+export function wireframed (geometry: IGeometry): IGeometry {
+    const { indices } = geometry;
+    if (!indices) {
+        return geometry;
+    }
+
+    // We only support triangles' wireframe.
+    if (geometry.primitiveMode && geometry.primitiveMode !== PrimitiveMode.TRIANGLE_LIST) {
+        return geometry;
+    }
+
+    geometry.indices = triangleIndicesToWireframeLines(indices);
     geometry.primitiveMode = PrimitiveMode.LINE_LIST;
     return geometry;
 }

@@ -40,14 +40,14 @@
         "skeletal-animation": {
             "label": "i18n:ENGINE.features.skeletal_animation.label",
             "description": "i18n:ENGINE.features.skeletal_animation.description",
-            "default": true,
+            "default": false,
             "dependencies": [
                 "animation"
             ],
             "category": "animation"
         },
         "3d": {
-            "default": true,
+            "default": false,
             "label": "i18n:ENGINE.features.base_3d.label",
             "description": "i18n:ENGINE.features.base_3d.description",
             "enginePlugin": true,
@@ -139,7 +139,7 @@
             "enginePlugin": true
         },
         "particle": {
-            "default": true,
+            "default": false,
             "label": "i18n:ENGINE.features.particle.label",
             "description": "i18n:ENGINE.features.particle.description",
             "category": "3d",
@@ -245,7 +245,7 @@
             ]
         },
         "primitive": {
-            "default": true,
+            "default": false,
             "label": "i18n:ENGINE.features.primitives.label",
             "description": "i18n:ENGINE.features.primitives.description",
             "enginePlugin": true,
@@ -347,7 +347,7 @@
             "category": "network"
         },
         "terrain": {
-            "default": true,
+            "default": false,
             "label": "i18n:ENGINE.features.terrain.label",
             "description": "i18n:ENGINE.features.terrain.description",
             "enginePlugin": true,
@@ -357,7 +357,7 @@
             ]
         },
         "light-probe": {
-            "default": true,
+            "default": false,
             "label": "i18n:ENGINE.features.light_probe.label",
             "description": "i18n:ENGINE.features.light_probe.description",
             "enginePlugin": true,
@@ -506,7 +506,8 @@
         "3d": {
             "label": "i18n:ENGINE.features.categories.3d.label",
             "description": "i18n:ENGINE.features.categories.3d.description",
-            "checkable": true
+            "checkable": true,
+            "default": false
         },
         "animation": {
             "label": "i18n:ENGINE.features.categories.animation.label",

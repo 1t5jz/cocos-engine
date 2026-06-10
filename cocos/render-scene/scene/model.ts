@@ -981,6 +981,25 @@ export class Model {
         }
     }
 
+    private _bindCubeTexToSubModels (texture: TextureCube | null, binding: number): void {
+        if (!texture) {
+            texture = builtinResMgr.get<TextureCube>('default-cube-texture');
+        }
+        const gfxTexture = texture.getGFXTexture();
+        if (gfxTexture) {
+            const reflectionSampler = this._device.getSampler(texture.getSamplerInfo());
+            const subModels = this._subModels;
+            for (let i = 0; i < subModels.length; i++) {
+                const { descriptorSet } = subModels[i];
+                if (descriptorSet) {
+                    descriptorSet.bindSampler(binding, reflectionSampler);
+                    descriptorSet.bindTexture(binding, gfxTexture);
+                    descriptorSet.update();
+                }
+            }
+        }
+    }
+
     /**
      * @en Update the cube map of the reflection probe
      * @zh 更新反射探针的立方体贴图
@@ -989,24 +1008,7 @@ export class Model {
     public updateReflectionProbeCubemap (texture: TextureCube | null): void {
         this._localDataUpdated = true;
         this.onMacroPatchesStateChanged();
-
-        if (!texture) {
-            texture = builtinResMgr.get<TextureCube>('default-cube-texture');
-        }
-
-        const gfxTexture = texture.getGFXTexture();
-        if (gfxTexture) {
-            const reflectionSampler = this._device.getSampler(texture.getSamplerInfo());
-            const subModels = this._subModels;
-            for (let i = 0; i < subModels.length; i++) {
-                const { descriptorSet } = subModels[i];
-                if (descriptorSet) {
-                    descriptorSet.bindSampler(UNIFORM_REFLECTION_PROBE_CUBEMAP_BINDING, reflectionSampler);
-                    descriptorSet.bindTexture(UNIFORM_REFLECTION_PROBE_CUBEMAP_BINDING, gfxTexture);
-                    descriptorSet.update();
-                }
-            }
-        }
+        this._bindCubeTexToSubModels(texture, UNIFORM_REFLECTION_PROBE_CUBEMAP_BINDING);
     }
 
     /**
@@ -1020,24 +1022,7 @@ export class Model {
         }
         this._localDataUpdated = true;
         this.onMacroPatchesStateChanged();
-
-        if (!texture) {
-            texture = builtinResMgr.get<TextureCube>('default-cube-texture');
-        }
-
-        const gfxTexture = texture.getGFXTexture();
-        if (gfxTexture) {
-            const reflectionSampler = this._device.getSampler(texture.getSamplerInfo());
-            const subModels = this._subModels;
-            for (let i = 0; i < subModels.length; i++) {
-                const { descriptorSet } = subModels[i];
-                if (descriptorSet) {
-                    descriptorSet.bindSampler(UNIFORM_REFLECTION_PROBE_BLEND_CUBEMAP_BINDING, reflectionSampler);
-                    descriptorSet.bindTexture(UNIFORM_REFLECTION_PROBE_BLEND_CUBEMAP_BINDING, gfxTexture);
-                    descriptorSet.update();
-                }
-            }
-        }
+        this._bindCubeTexToSubModels(texture, UNIFORM_REFLECTION_PROBE_BLEND_CUBEMAP_BINDING);
     }
 
     /**

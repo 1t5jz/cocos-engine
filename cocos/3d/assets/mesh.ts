@@ -49,6 +49,10 @@ const vec3Min = Vec3.min;
 const vec3TransformQuat = Vec3.transformQuat;
 const vec3TransformMat4 = Vec3.transformMat4;
 
+function deepCloneMeshStruct (struct: Mesh.IStruct): Mesh.IStruct {
+    return JSON.parse(JSON.stringify(struct)) as Mesh.IStruct;
+}
+
 function getIndexStrideCtor (stride: number): Uint8ArrayConstructor | Uint16ArrayConstructor | Uint32ArrayConstructor {
     switch (stride) {
     case 1: return Uint8Array;
@@ -801,7 +805,7 @@ export class Mesh extends Asset {
             worldMatrix.getRotation(rotate);
         }
         if (!this._initialized) {
-            const struct = JSON.parse(JSON.stringify(mesh._struct)) as Mesh.IStruct;
+            const struct = deepCloneMeshStruct(mesh._struct);
             const data = mesh._data.slice();
             if (worldMatrix) {
                 if (struct.maxPosition && struct.minPosition) {
@@ -1530,7 +1534,7 @@ export function decodeMesh (mesh: Mesh.ICreateInfo): Mesh.ICreateInfo {
         }
     };
 
-    const struct = JSON.parse(JSON.stringify(mesh.struct)) as Mesh.IStruct;
+    const struct = deepCloneMeshStruct(mesh.struct);
 
     const bufferBlob = new BufferBlob();
     bufferBlob.setNextAlignment(0);
@@ -1594,7 +1598,7 @@ export function inflateMesh (mesh: Mesh.ICreateInfo): Mesh.ICreateInfo {
 }
 
 export function dequantizeMesh (mesh: Mesh.ICreateInfo): Mesh.ICreateInfo {
-    const struct = JSON.parse(JSON.stringify(mesh.struct)) as Mesh.IStruct;
+    const struct = deepCloneMeshStruct(mesh.struct);
 
     const bufferBlob = new BufferBlob();
     bufferBlob.setNextAlignment(0);
