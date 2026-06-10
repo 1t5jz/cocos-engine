@@ -26,7 +26,7 @@ import b2 from '@cocos/box2d';
 import { EDITOR_NOT_IN_PREVIEW, TEST } from 'internal:constants';
 
 import { IPhysicsWorld } from '../spec/i-physics-world';
-import { IVec2Like, Vec3, Quat, Vec2, toDegree, Rect, CCObjectFlags, js, errorID } from '../../core';
+import { IVec2Like, Vec3, Quat, Vec2, toDegree, Rect, js } from '../../core';
 import { PHYSICS_2D_PTM_RATIO, ERaycast2DType, ERigidBody2DType } from '../framework/physics-types';
 import { b2RigidBody2D } from './rigid-body';
 import { PhysicsContactListener } from './platform/physics-contact-listener';
@@ -36,8 +36,8 @@ import { PhysicsContact, b2ContactExtends } from './physics-contact';
 import { Contact2DType, Collider2D, RaycastResult2D } from '../framework';
 import { b2Shape2D } from './shapes/shape-2d';
 import { PhysicsDebugDraw } from './platform/physics-debug-draw';
-import { Node, find, Layers } from '../../scene-graph';
-import { director } from '../../game';
+import { Layers } from '../../scene-graph';
+import { createPhysics2DDebugDrawNode, bringDebugGraphicsToTop } from '../framework/utils/debug-draw-utils';
 import type { Graphics } from '../../2d/components/graphics';
 
 const tempVec3 = new Vec3();
@@ -109,44 +109,17 @@ export class b2PhysicsWorld implements IPhysicsWorld {
     _checkDebugDrawValid (): void {
         if (EDITOR_NOT_IN_PREVIEW) return;
         if (!this._debugGraphics || !this._debugGraphics.isValid) {
-            let canvas = find('Canvas');
-            if (!canvas) {
-                const scene = director.getScene();
-                if (!scene) {
-                    return;
-                }
-
-                canvas = new Node('Canvas');
-                canvas.addComponent('cc.Canvas');
-                canvas.parent = scene;
-            }
-
-            let node: Node | null = new Node('PHYSICS_2D_DEBUG_DRAW');
-            // node.zIndex = cc.macro.MAX_ZINDEX;
-            node.hideFlags |= CCObjectFlags.DontSave;
-            node.parent = canvas;
-            node.worldPosition = Vec3.ZERO;
-            node.layer = Layers.Enum.UI_2D;
-
-            try {
-                this._debugGraphics = node.addComponent('cc.Graphics') as Graphics;
-                this._debugGraphics.lineWidth = 3;
-
+            this._debugGraphics = createPhysics2DDebugDrawNode(3);
+            if (this._debugGraphics) {
+                this._debugGraphics.node.layer = Layers.Enum.UI_2D;
                 // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
                 const debugDraw = new PhysicsDebugDraw(this._debugGraphics);
                 this._b2DebugDrawer = debugDraw;
                 this._world.SetDebugDraw(debugDraw);
-            } catch (e: any) {
-                errorID(4501, e.message as string);
-                node.destroy();
-                node = null;
             }
         }
 
-        if (this._debugGraphics) {
-            const parent = this._debugGraphics.node.parent!;
-            this._debugGraphics.node.setSiblingIndex(parent.children.length - 1);
-        }
+        bringDebugGraphicsToTop(this._debugGraphics);
 
         if (this._b2DebugDrawer) {
             this._b2DebugDrawer.SetFlags(this.debugDrawFlags);

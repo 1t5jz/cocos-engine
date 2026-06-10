@@ -24,7 +24,7 @@
 
 import { EDITOR_NOT_IN_PREVIEW, TEST } from 'internal:constants';
 import { IPhysicsWorld } from '../spec/i-physics-world';
-import { CCObjectFlags, Vec3, Color, IVec2Like, Vec2, Rect, js, errorID } from '../../core';
+import { Color, IVec2Like, Vec2, Rect, js } from '../../core';
 import { BuiltinShape2D } from './shapes/shape-2d';
 import { BuiltinBoxShape } from './shapes/box-shape-2d';
 import { BuiltinCircleShape } from './shapes/circle-shape-2d';
@@ -32,8 +32,7 @@ import { BuiltinPolygonShape } from './shapes/polygon-shape-2d';
 import { EPhysics2DDrawFlags, Contact2DType, ERaycast2DType, RaycastResult2D } from '../framework/physics-types';
 import { PhysicsSystem2D, Collider2D } from '../framework';
 import { BuiltinContact } from './builtin-contact';
-import { Node, find } from '../../scene-graph';
-import { director } from '../../game';
+import { createPhysics2DDebugDrawNode, bringDebugGraphicsToTop } from '../framework/utils/debug-draw-utils';
 import type { Graphics } from '../../2d/components/graphics';
 
 const contactResults: BuiltinContact[] = [];
@@ -207,37 +206,10 @@ export class BuiltinPhysicsWorld implements IPhysicsWorld {
     private _checkDebugDrawValid (): void {
         if (EDITOR_NOT_IN_PREVIEW) return;
         if (!this._debugGraphics || !this._debugGraphics.isValid) {
-            let canvas = find('Canvas');
-            if (!canvas) {
-                const scene = director.getScene();
-                if (!scene) {
-                    return;
-                }
-                canvas = new Node('Canvas');
-                canvas.addComponent('cc.Canvas');
-                canvas.parent = scene;
-            }
-
-            let node: Node | null = new Node('PHYSICS_2D_DEBUG_DRAW');
-            // node.zIndex = cc.macro.MAX_ZINDEX;
-            node.hideFlags |= CCObjectFlags.DontSave;
-            node.parent = canvas;
-            node.worldPosition = Vec3.ZERO;
-
-            try {
-                this._debugGraphics = node.addComponent('cc.Graphics') as Graphics;
-                this._debugGraphics.lineWidth = 2;
-            } catch (e: any) {
-                errorID(4501, e.message as string);
-                node.destroy();
-                node = null;
-            }
+            this._debugGraphics = createPhysics2DDebugDrawNode(2);
         }
 
-        if (this._debugGraphics) {
-            const parent = this._debugGraphics.node.parent!;
-            this._debugGraphics.node.setSiblingIndex(parent.children.length - 1);
-        }
+        bringDebugGraphicsToTop(this._debugGraphics);
     }
 
     testPoint (p: Vec2): readonly Collider2D[] {

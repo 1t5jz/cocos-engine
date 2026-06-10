@@ -704,6 +704,35 @@ export class Pass {
         Object.assign(directHandleMap, indirectHandleMap);
     }
 
+    private _createBufferViews (
+        device: Device,
+        blocks: { binding: number }[],
+        blockSizes: number[],
+        startOffsets: number[],
+        blockFilter?: (index: number) => boolean,
+    ): void {
+        for (let i = 0, count = 0; i < blocks.length; i++) {
+            if (blockFilter && !blockFilter(i)) {
+                continue;
+            }
+            const { binding } = blocks[i];
+            const size = blockSizes[i];
+            _bufferViewInfo.buffer = this._rootBuffer!;
+            _bufferViewInfo.offset = startOffsets[count++];
+            _bufferViewInfo.range = Math.ceil(size / 16) * 16;
+            const bufferView = this._buffers[binding] = device.createBuffer(_bufferViewInfo);
+            // non-builtin UBO data pools, note that the effect compiler
+            // guarantees these bindings to be consecutive, starting from 0 and non-array-typed
+            this._blocks[binding] = new Float32Array(
+                this._rootBlock!,
+                _bufferViewInfo.offset,
+                size / Float32Array.BYTES_PER_ELEMENT,
+            );
+            this._blocksInt[binding] = new Int32Array(this._blocks[binding].buffer, this._blocks[binding].byteOffset, this._blocks[binding].length);
+            this._descriptorSet.bindBuffer(binding, bufferView);
+        }
+    }
+
     private _buildUniformBlocks (device: Device, blocks: EffectAsset.IBlockInfo[], blockSizes: number[]): void {
         const alignment = device.capabilities.uboOffsetAlignment;
         const startOffsets: number[] = [];
@@ -723,33 +752,16 @@ export class Pass {
             this._rootBuffer = device.createBuffer(_bufferInfo);
             this._rootBlock = new ArrayBuffer(totalSize);
         }
-        // create buffer views
-        for (let i = 0, count = 0; i < blocks.length; i++) {
-            const { binding } = blocks[i];
-            const size = blockSizes[i];
-            _bufferViewInfo.buffer = this._rootBuffer!;
-            _bufferViewInfo.offset = startOffsets[count++];
-            _bufferViewInfo.range = Math.ceil(size / 16) * 16;
-            const bufferView = this._buffers[binding] = device.createBuffer(_bufferViewInfo);
-            // non-builtin UBO data pools, note that the effect compiler
-            // guarantees these bindings to be consecutive, starting from 0 and non-array-typed
-            this._blocks[binding] = new Float32Array(
-                this._rootBlock!,
-                _bufferViewInfo.offset,
-                size / Float32Array.BYTES_PER_ELEMENT,
-            );
-            this._blocksInt[binding] = new Int32Array(this._blocks[binding].buffer, this._blocks[binding].byteOffset, this._blocks[binding].length);
-            this._descriptorSet.bindBuffer(binding, bufferView);
-        }
+        this._createBufferViews(device, blocks, blockSizes, startOffsets);
     }
 
     private _buildMaterialUniformBlocks (device: Device, blocks: UniformBlock[], blockSizes: number[]): void {
         const alignment = device.capabilities.uboOffsetAlignment;
         const startOffsets: number[] = [];
         let lastSize = 0; let lastOffset = 0;
+        const isMaterialBlock = (index: number): boolean => blocks[index].set === _materialSet;
         for (let i = 0; i < blocks.length; i++) {
-            const block = blocks[i];
-            if (block.set !== _materialSet) {
+            if (!isMaterialBlock(i)) {
                 continue;
             }
             const size = blockSizes[i];
@@ -767,28 +779,7 @@ export class Pass {
                 this._rootBlock = new ArrayBuffer(totalSize);
             }
         }
-        // create buffer views
-        for (let i = 0, count = 0; i < blocks.length; i++) {
-            const block = blocks[i];
-            if (block.set !== _materialSet) {
-                continue;
-            }
-            const { binding } = blocks[i];
-            const size = blockSizes[i];
-            _bufferViewInfo.buffer = this._rootBuffer!;
-            _bufferViewInfo.offset = startOffsets[count++];
-            _bufferViewInfo.range = Math.ceil(size / 16) * 16;
-            const bufferView = this._buffers[binding] = device.createBuffer(_bufferViewInfo);
-            // non-builtin UBO data pools, note that the effect compiler
-            // guarantees these bindings to be consecutive, starting from 0 and non-array-typed
-            this._blocks[binding] = new Float32Array(
-                this._rootBlock!,
-                _bufferViewInfo.offset,
-                size / Float32Array.BYTES_PER_ELEMENT,
-            );
-            this._blocksInt[binding] = new Int32Array(this._blocks[binding].buffer, this._blocks[binding].byteOffset, this._blocks[binding].length);
-            this._descriptorSet.bindBuffer(binding, bufferView);
-        }
+        this._createBufferViews(device, blocks, blockSizes, startOffsets, isMaterialBlock);
     }
 
     protected _syncBatchingScheme (): void {
